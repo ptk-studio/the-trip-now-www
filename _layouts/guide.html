@@ -9,6 +9,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 {% include seo.html %}
+  {% if page.book_pages and g.status == "live" and g.formats.size > 0 %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Book",
+      "name": {{ page.book_title | default: g.title | jsonify }},
+      "description": {{ page.description | jsonify }},
+      "author": {"@type": "Organization", "name": "The Trip Now", "url": "https://thetripnow.com/"},
+      "publisher": {"@type": "Organization", "name": "The Trip Now", "url": "https://thetripnow.com/"},
+      "inLanguage": "en",
+      "numberOfPages": {{ page.book_pages | jsonify }},
+      "workExample": [
+        {%- for format in g.formats %}
+        {
+          "@type": "Book",
+          "bookFormat": "{% if format.name == 'Paperback' %}https://schema.org/Paperback{% else %}https://schema.org/EBook{% endif %}",
+          "url": {{ format.url | jsonify }},
+          "offers": {
+            "@type": "Offer",
+            {% if format.price %}"price": {{ format.price | remove_first: '$' | jsonify }},{% endif %}
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock"
+          }
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ]
+    }
+  </script>
+  {% endif %}
   <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🌅&lt;/text&gt;&lt;/svg&gt;">
 {% include style.html %}
 </head>
